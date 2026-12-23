@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مافیا: حالت راوی</title>
+<meta name="claude:search" content="Persian (Farsi) right-to-left moderator app for the party game Mafia, called Mafia in Iran. The narrator adds players, defines custom roles with night actions, deals roles, and runs night and day phases with scripts, target pickers, detective results, votes and win checks. Dark noir look for phones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2eee6;--card:#fffdf8;--ink:#1b1a22;--mute:#6d6a74;--line:#d9d3c6;--red:#a3171f;--redink:#fff;--gold:#8a6a12;--ok:#1f6b45;--font:Vazirmatn,Tahoma,system-ui,sans-serif;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0d14;--card:#1a1823;--ink:#efe9dc;--mute:#9a96a6;--line:#2c2938;--red:#d3262f;--gold:#e0b84a;--ok:#4fc08a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e0d14;--card:#1a1823;--ink:#efe9dc;--mute:#9a96a6;--line:#2c2938;--red:#d3262f;--gold:#e0b84a;--ok:#4fc08a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--font);min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:16px 16px 90px}
+h1{font-size:40px;font-weight:900;margin:0 0 4px;line-height:1.2}
+p{margin:0 0 12px}
+.mute{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.row{display:flex;gap:8px;align-items:center}
+.sp{justify-content:space-between}
+input[type=text],select{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 14px;cursor:pointer}
+button:active{transform:scale(.98)}
+button.pri{background:var(--red);border-color:var(--red);color:var(--redink);width:100%;padding:13px;font-size:18px}
+button.pri:disabled{opacity:.4}
+button.sm{padding:4px 10px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pick button{text-align:start}
+.pick button.sel,button.sel{background:var(--red);color:var(--redink);border-color:var(--red)}
+.pick button.dead{opacity:.35;text-decoration:line-through}
+.pl{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);gap:8px}
+.pl:last-child{border:0}
+.pl.dead .nm{text-decoration:line-through;opacity:.45}
+.tag{font-size:13px;font-weight:700;padding:1px 10px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.tag.m{color:var(--red);border-color:var(--red)}
+.tag.t{color:var(--ok);border-color:var(--ok)}
+.script{font-size:22px;font-weight:600;line-height:1.7;border-inline-start:4px solid var(--red);padding-inline-start:12px;margin:8px 0 14px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper b{min-width:26px;text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.phase{font-weight:900;font-size:24px}
+.log{font-size:14px;color:var(--mute);margin:0;padding-inline-start:20px}
+.res{border:1px solid var(--gold);border-radius:10px;padding:10px;margin-top:10px;font-weight:600}
+.form{display:grid;gap:8px;margin-top:8px}
+.gh{font-weight:900;margin:14px 0 6px;display:flex;justify-content:space-between}.gh.m{color:var(--red)}.gh.t{color:var(--ok)}
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rc{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.rc.m{border-color:var(--red)}.rc.t{border-color:var(--ok)}.rc.dead{opacity:.4}.rc.dead b{text-decoration:line-through}
+.ri{font-size:26px}.rn{display:flex;flex-direction:column;line-height:1.35;min-width:0}.rn small{color:var(--mute)}
+.pl.dead{background:rgba(128,128,128,.2);border-radius:10px;padding-inline:10px;border-bottom-color:transparent;margin-bottom:4px}
+.pl.dead .nm{opacity:1;color:var(--mute);text-decoration:line-through}
+.pl.dead .nm::before{content:"💀 ";display:inline-block;text-decoration:none}
+.pl.dead .nm::after{content:" · حذف‌شده";font-size:12px;display:inline-block;text-decoration:none}
+.pl.dead .tag{filter:grayscale(1);opacity:.7}
+.rc.dead{opacity:1;background:rgba(128,128,128,.22);border:1px dashed var(--mute);filter:grayscale(1)}
+.rc.dead b::before{content:"💀 "}
+.pick button.dead{opacity:1;background:rgba(128,128,128,.22);border:1px dashed var(--mute);color:var(--mute);text-decoration:line-through}
+.pick button.dead::before{content:"💀 ";display:inline-block;text-decoration:none}
+.fab{position:fixed;inset-inline-start:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;background:var(--red);color:var(--redink);border-color:var(--red);box-shadow:0 2px 10px #0006}
+.sheet{position:fixed;inset-inline:0;bottom:0;z-index:6;max-height:65vh;overflow:auto;background:var(--card);border-top:2px solid var(--red);border-radius:16px 16px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const BASE=[
+ {id:"villager",name:"شهروند",team:"t",act:"none"},
+ {id:"mafia",name:"مافیا",team:"m",act:"group"},
+ {id:"godfather",name:"پدرخوانده",team:"m",act:"none",inn:1},
+ {id:"doctor",name:"دکتر",team:"t",act:"save"},
+ {id:"detective",name:"کارآگاه",team:"t",act:"check"},
+ {id:"sniper",name:"اسنایپر",team:"t",act:"snipe",shots:2},
+ {id:"lecter",name:"دکتر لکتر",team:"m",act:"msave"}];
+const ACTS={none:"بدون کار شبانه",kill:"کشتن یک نفر",save:"نجات یک نفر",check:"استعلام (مافیا هست یا نه)",note:"انتخاب هدف (فقط یادداشت راوی)"};
+const KEY="mafia-god-v2";const FIRSTS="مافیا، بیدار شوید و همدیگر را بشناسید. امشب کسی را نمی‌کشید.";
+const fa=n=>Number(n).toLocaleString("fa-IR");
+let S;
+function fresh(){return{phase:"setup",names:[],roles:BASE.map(r=>({...r})),cfg:{mafia:1,doctor:1,detective:1},players:[],night:1,step:0,picks:{},res:null,vote:null,log:[],reveal:true,seen:{},last:{},winner:null,menu:false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+try{const r=localStorage.getItem(KEY);S=r?JSON.parse(r):fresh()}catch(e){S=fresh()}
+if(!S.roles.some(r=>r.id==="sniper"))S.roles.push({...BASE[5]});
+if(!S.roles.some(r=>r.id==="lecter"))S.roles.push({...BASE[6]});
+{const dup=S.roles.filter(r=>r.id!=="sniper"&&["اسنایپر","اسناپر","sniper","Sniper"].includes(r.name)).map(r=>r.id);
+if(dup.length){S.roles=S.roles.filter(r=>!dup.includes(r.id));dup.forEach(d=>{S.cfg.sniper=Math.max(S.cfg.sniper||0,S.cfg[d]||0);delete S.cfg[d]});(S.players||[]).forEach(p=>{if(dup.includes(p.role)){p.role="sniper";p.shots=2}});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}}
+const $=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const alive=()=>S.players.filter(p=>p.alive);
+const byId=id=>S.players.find(p=>p.id===id);
+const rl=p=>S.roles.find(r=>r.id===p.role)||BASE[0];
+const roleById=id=>S.roles.find(r=>r.id===id);
+const isMaf=p=>rl(p).team==="m";
+const tag=r=>`<span class="tag ${r.team}">${esc(r.name)}</span>`;
+function suggest(n){const m=n<=5?1:n<=8?2:n<=12?3:4;S.cfg.mafia=m;S.cfg.godfather=0;S.cfg.doctor=n>=5?1:0;S.cfg.detective=n>=5?1:0}
+function deal(){
+  const pool=[];
+  S.roles.forEach(r=>{if(r.id!=="villager")for(let i=0;i<(S.cfg[r.id]||0);i++)pool.push(r.id)});
+  while(pool.length<S.names.length)pool.push("villager");
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  S.players=S.names.map((n,i)=>({id:i,name:n,role:pool[i],alive:true,shots:(S.roles.find(r=>r.id===pool[i])||{}).shots||0}));
+  Object.assign(S,{phase:"deal",seen:{},night:1,log:[],winner:null,last:{}});
+}
+function inactive(k){const r=roleById(k),ps=S.players.filter(p=>p.role===k);if(!r||!ps.length)return null;if(!ps.some(p=>p.alive))return "dead";if(r.act==="snipe"&&!ps.some(p=>p.alive&&p.shots>0))return "spent";return null}
+function steps(){
+  const o=[];
+  if(alive().some(isMaf))o.push("group");
+  if(S.night>1)S.roles.filter(r=>["kill","save","check","note","snipe"].includes(r.act)).forEach(r=>{if(S.players.some(p=>p.role===r.id))o.push(r.id)});
+  return o;
+}
+function script(k){
+  if(k==="group")return["مافیا، بیدار شوید. بی‌صدا توافق کنید چه کسی را بکشید و به او اشاره کنید.","مافیا، دوباره بخوابید."];
+  const n=roleById(k).name,a=roleById(k).act;
+  const t={kill:"کسی را که می‌خواهی بکشی نشان بده.",save:"کسی را که می‌خواهی نجات دهی نشان بده.",check:"کسی را که می‌خواهی استعلام بگیری نشان بده.",note:"هدفت را نشان بده.",snipe:"هدف شلیکت را نشان بده."}[a];
+  return[n+"، بیدار شو و "+t,n+"، دوباره بخواب."];
+}
+function defThr(){return S.thr||Math.max(1,Math.ceil(alive().length/3))}
+function defenders(){return alive().filter(p=>(S.votes[p.id]||0)>=defThr()).map(p=>p.id)}
+function eligible2(){return alive().length-S.cands.length}
+function exitNeed(){return Math.floor(eligible2()/2)+1}
+function outId(){const w=S.cands.filter(i=>(S.votes2[i]||0)>=exitNeed()).sort((a,b)=>(S.votes2[b]||0)-(S.votes2[a]||0));return w.length&&(w.length===1||S.votes2[w[0]]>S.votes2[w[1]])?w[0]:null}
+function checkWin(){
+  const a=alive(),m=a.filter(isMaf).length,t=a.length-m;
+  if(m===0){S.winner="t";S.phase="over";return true}
+  if(m>=t){S.winner="m";S.phase="over";return true}
+  return false;
+}
+function died(p){p.alive=false;return S.reveal?" ("+rl(p).name+")":""}
+function nightNotes(kills,saves){
+  const o=[];
+  steps().forEach(k=>{
+    const pk=S.picks[k];
+    if(k==="group"){
+      if(S.night===1){o.push("مافیا: شب اول، همدیگر را شناختند و کسی را نکشتند.");return}
+      o.push(pk==null?"مافیا: امشب شلیک نکرد.":"مافیا: "+byId(pk).name+" را هدف گرفت"+(saves.includes(pk)?" (نجات یافت).":" (کشته شد)."));return;
+    }
+    const r=roleById(k);if(inactive(k)){o.push(r.name+": "+(inactive(k)==="dead"?"کشته شده است؛ بیدارکردنش فقط نمایشی بود.":"تیرهایش تمام شده؛ بیدارکردنش فقط نمایشی بود."));return}
+    const pre=r.name+" ("+alive().filter(p=>p.role===k).map(p=>p.name).join("، ")+"): ";
+    if(pk==null){o.push(pre+"از توانایی‌اش استفاده نکرد.");return}
+    const t=byId(pk).name;
+    if(r.act==="kill")o.push(pre+t+" را هدف گرفت"+(saves.includes(pk)?" (نجات یافت).":" (کشته شد)."));
+    else if(r.act==="save")o.push(pre+t+" را نجات داد"+(kills.includes(pk)?" (حمله به او خنثی شد).":"."));
+    else if(r.act==="check"){const p=byId(pk);o.push(pre+t+" را استعلام کرد: "+(isMaf(p)&&!rl(p).inn?"مافیا":"مافیا نیست")+".")}
+    else if(r.act==="snipe"){const tp=byId(pk);o.push(pre+t+" را هدف گرفت "+(saves.includes(pk)?"(نجات یافت"+(isMaf(tp)?"؛ مافیا در بازی ماند"+(rl(tp).inn?" و زره حفظ شد":""):"")+").":isMaf(tp)?(rl(tp).inn&&!tp.armorLost?"(پدرخوانده زره داشت؛ زره‌اش شکست و زنده ماند).":"(مافیا کشته شد)."):"(شهروند بود؛ اسنایپر کشته می‌شود)."))}
+    else o.push(pre+"هدف: "+t+".");
+  });
+  if(S.night>1&&alive().some(p=>p.role==="lecter")){const lp=S.picks.lecter;o.push("دکتر لکتر: "+(lp==null?"کسی را نجات نداد.":byId(lp).name+" را نجات داد."))}
+  return o;
+}
+function resolveNight(){
+  const kills=[];
+  if(S.picks.group!=null)kills.push(S.picks.group);
+  S.roles.filter(r=>r.act==="kill").forEach(r=>{if(S.picks[r.id]!=null)kills.push(S.picks[r.id])});
+  const saves=[];
+  S.roles.filter(r=>r.act==="save").forEach(r=>{if(S.picks[r.id]!=null){saves.push(S.picks[r.id]);S.last[r.id]=S.picks[r.id]}else S.last[r.id]=null});
+  if(S.night>1&&S.picks.lecter!=null)saves.push(S.picks.lecter);
+  const notes=nightNotes(kills,saves);const msgs=[];
+  [...new Set(kills)].forEach(id=>{
+    const p=byId(id);
+    if(saves.includes(id))msgs.push("حمله به "+p.name+" انجام شد، اما نجات پیدا کرد.");
+    else if(rl(p).inn&&!p.armorLost)p.armorLost=true;
+    else msgs.push(p.name+" شب گذشته کشته شد"+died(p)+".");
+  });
+  snipeResolve(msgs,saves);if(!kills.length&&!S.roles.some(r=>r.act==="snipe"&&S.picks[r.id]!=null))msgs.push(S.night===1?"شب اول بود و مافیا کسی را نکشت.":"امشب کسی هدف قرار نگرفت.");
+  if(!msgs.some(m=>m.includes("کشته شد")))msgs.push("هیچ‌کس نمرد.");
+  
+  S.log.push("شب "+fa(S.night)+": "+msgs.join(" "));
+  S.res={msgs,notes};S.vote=null;S.cands=[];S.vstage=1;S.votes={};S.votes2={};S.thr=null;
+  S.phase=checkWin()?"over":"day";
+}
+function resolveVote(){
+  if(S.vote==null)S.log.push("روز "+fa(S.night)+": کسی حذف نشد.");
+  else{const p=byId(S.vote);S.log.push("روز "+fa(S.night)+": "+p.name+" با رأی مردم حذف شد"+died(p)+".")}
+  if(checkWin())return;
+  S.night++;S.phase="night";S.step=0;S.picks={};S.res=null;
+}
+function picker(key,exclude,only){
+  return `<div class="pick">${S.players.map(p=>{
+    const dis=!p.alive||(exclude||[]).includes(p.id)||(only&&!only.includes(p.id));
+    return `<button data-a="pick" data-k="${key}" data-id="${p.id}" class="${(key==="vote"?S.vote===p.id:key==="cand"?S.cands.includes(p.id):S.picks[key]===p.id)?"sel":""} ${!p.alive?"dead":""}" ${dis?"disabled":""}>${esc(p.name)}</button>`}).join("")}</div>`;
+}
+const head=t=>`<div class="top"><div class="phase">${t}</div><button class="sm" data-a="menu">منو</button></div>`;
+function roster(){
+  return S.players.map(p=>`<div class="pl ${p.alive?"":"dead"}"><span class="nm">${esc(p.name)}</span><span class="row">${tag(rl(p))}<button class="sm" data-a="toggle" data-id="${p.id}">${p.alive?"حذف":"زنده‌کردن"}</button></span></div>`).join("");
+}
+const ICONS={villager:"🏘️",mafia:"🕴️",godfather:"👑",doctor:"💉",detective:"🔍",sniper:"🎯",lecter:"🧛"};
+function icon(r){return ICONS[r.id]||(r.team==="m"?"🗡️":"⭐")}
+function snipeResolve(msgs,saves){
+  S.roles.filter(r=>r.act==="snipe").forEach(r=>{
+    const pk=S.picks[r.id];if(pk==null)return;
+    const sp=alive().find(p=>p.role===r.id&&p.shots>0);if(!sp)return;
+    sp.shots--;
+    const t=byId(pk);
+    if(saves.includes(pk)){msgs.push("به "+t.name+" شلیک شد، اما نجات پیدا کرد.");return}
+    if(isMaf(t)){
+      if(rl(t).inn&&!t.armorLost){t.armorLost=true;return}
+      msgs.push(t.name+" شب گذشته با شلیک اسنایپر کشته شد"+died(t)+".");
+    } else msgs.push("اسنایپر اشتباه کرد و خودش ("+sp.name+") کشته شد"+died(sp)+".");
+  });
+}
+function sheetHtml(){
+  const grp=(team,title)=>{const l=S.players.filter(p=>rl(p).team===team);return `<div class="gh ${team}"><span>${title}</span><span>${fa(l.filter(p=>p.alive).length)} از ${fa(l.length)} زنده</span></div><div class="rg">${l.map(p=>{const r=rl(p);return `<div class="rc ${team} ${p.alive?"":"dead"}"><div class="ri">${icon(r)}</div><div class="rn"><b>${p.mute?"🔇 ":""}${esc(p.name)}</b><small>${esc(r.name)}${r.inn&&!p.armorLost?" 🛡️":""}${r.act==="snipe"?" · "+fa(p.shots||0)+" تیر":""}${p.alive?"":" · حذف‌شده"}</small></div></div>`}).join("")}</div>`};
+  return `<div class="sheet"><div class="row sp"><b style="font-size:18px">👁 نقش بازیکنان</b><button class="sm" data-a="roles">بستن</button></div>${grp("m","🕴️ تیم مافیا")}${grp("t","🏘️ تیم شهروندان")}</div>`;
+}
+function roster2(){return S.players.map(p=>`<div class="pl ${p.alive?"":"dead"}"><span class="nm">${p.mute?"🔇 ":""}${esc(p.name)}</span><span class="row">${tag(rl(p))}${p.alive?`<button class="sm ${p.mute?"sel":""}" data-a="mute" data-id="${p.id}">${p.mute?"بازگرداندن رأی":"سلب رأی"}</button>`:""}<button class="sm" data-a="toggle" data-id="${p.id}">${p.alive?"حذف":"زنده‌کردن"}</button></span></div>`).join("")}
+function muteInfo(){const m=alive().filter(p=>p.mute);return m.length?`<p class="res" style="margin:8px 0">🔇 بدون حق رأی: ${m.map(p=>esc(p.name)).join("، ")}. در محاسبه حدنصاب همچنان جزو رأی‌دهندگان حساب می‌شوند.</p>`:""}
+function render(){S.votes=S.votes||{};S.votes2=S.votes2||{};S.cands=S.cands||[];
+  let h="";
+  if(S.phase==="setup"){
+    const n=S.names.length,used=S.roles.filter(r=>r.id!=="villager").reduce((a,r)=>a+(S.cfg[r.id]||0),0),vill=n-used;
+    const maf=S.roles.filter(r=>r.team==="m"&&r.id!=="villager").reduce((a,r)=>a+(S.cfg[r.id]||0),0);
+    h=`<h1>مافیا</h1><p class="mute">شما راوی هستید. بازیکنان و نقش‌ها را مشخص کنید، نقش‌ها را پخش کنید و شب را شروع کنید.</p>
+    <div class="card"><div class="row"><input type="text" id="nm" placeholder="نام بازیکن" autocomplete="off"><button data-a="add">افزودن</button></div>
+    <div class="chips" style="margin-top:10px">${S.names.map((x,i)=>`<span class="chip">${esc(x)}<button class="sm" data-a="rm" data-id="${i}" style="padding:0 6px;border:0">✕</button></span>`).join("")||'<span class="mute">هنوز بازیکنی نیست. حداقل ۴ نفر اضافه کنید.</span>'}</div></div>
+    <div class="card"><div class="row sp"><b>نقش‌ها</b><button class="sm" data-a="suggest">تنظیم خودکار</button></div>
+    ${S.roles.filter(r=>r.id!=="villager").map(r=>`<div class="pl"><span class="row">${tag(r)}${r.b?"":`<button class="sm" data-a="delrole" data-k="${r.id}" style="border:0">✕</button>`}</span><span class="stepper"><button class="sm" data-a="cfg" data-k="${r.id}" data-d="-1">−</button><b>${fa(S.cfg[r.id]||0)}</b><button class="sm" data-a="cfg" data-k="${r.id}" data-d="1">+</button></span></div>`).join("")}
+    <div class="pl"><span>شهروندان ساده</span><b>${fa(Math.max(vill,0))}</b></div>
+    ${vill<0?'<p class="mute" style="color:var(--red)">تعداد نقش‌ها از بازیکنان بیشتر است. یکی را کم کنید.</p>':""}</div>
+    <div class="card"><b>افزودن نقش جدید</b><div class="form">
+    <input type="text" id="rn" placeholder="نام نقش، مثلاً: تکاور">
+    <select id="rt"><option value="t">تیم شهروندان</option><option value="m">تیم مافیا</option></select>
+    <select id="ra">${Object.keys(ACTS).map(k=>`<option value="${k}">${ACTS[k]}</option>`).join("")}</select>
+    <button data-a="addrole">افزودن نقش</button></div>
+    <p class="mute" style="margin-top:8px">نقش‌های تیم مافیا با کار شبانه «بدون»، همراه گروه مافیا بیدار می‌شوند.</p></div>
+    <button class="pri" data-a="deal" ${n<4||vill<0||maf<1?"disabled":""}>پخش نقش‌ها</button>`;
+  }
+  else if(S.phase==="deal"){
+    h=head("پخش نقش‌ها")+`<p class="mute">گوشی را به هر بازیکن بدهید. روی نامش بزنید تا نقش را ببیند، بعد «پنهان» را بزنید.</p><div class="card">${S.players.map(p=>`<div class="pl"><span>${esc(p.name)}</span>${S.seen[p.id]==="open"?`<span class="row">${tag(rl(p))}<button class="sm" data-a="hide" data-id="${p.id}">پنهان</button></span>`:`<button class="sm" data-a="show" data-id="${p.id}">${S.seen[p.id]==="done"?"دیده شد ✓ نمایش دوباره":"نمایش نقش"}</button>`}</div>`).join("")}</div>
+    <button class="pri" data-a="intro">شروع روز معارفه</button>`;
+  }
+  else if(S.phase==="intro"){
+    h=head("روز معارفه")+`<div class="script">روز معارفه است. بازیکنان به‌ترتیب خود را معرفی می‌کنند. کسی نقش واقعی‌اش را فاش نمی‌کند.</div><div class="card"><b>بازیکنان</b>${S.players.map(p=>`<div class="pl"><span>${esc(p.name)}</span></div>`).join("")}</div><button class="pri" data-a="startnight">پایان معارفه و شروع شب اول</button>`;
+  }
+  else if(S.phase==="night"){
+    const st=steps();
+    if(S.step>=st.length){
+      h=head("شب "+fa(S.night))+`<div class="script">همه بیدار شوید. صبح شده است.</div><div class="card"><p class="mute">خلاصه برای راوی</p><p>هدف مافیا: <b>${S.picks.group!=null?esc(byId(S.picks.group).name):"هیچ‌کس"}</b></p></div><button class="pri" data-a="dawn">اعلام نتیجه شب</button>`;
+    } else {
+      const k=st[S.step],r=k==="group"?null:roleById(k),dead=k==="group"?null:inactive(k),picked=S.picks[k],sc=script(k);
+      let extra="";if(r&&r.act==="snipe"){const sp=alive().find(p=>p.role===k);extra=`<div class="res">🎯 تیرهای باقی‌مانده: ${fa(sp?sp.shots:0)}</div>`}
+      if(r&&r.act==="check"&&picked!=null){const t=byId(picked),bad=isMaf(t)&&!rl(t).inn;extra=`<div class="res">${bad?"شست پایین: "+esc(t.name)+" مافیاست.":"شست بالا: "+esc(t.name)+" مافیا نیست."}</div>`}
+      const ex=r&&r.act==="save"&&S.last[k]!=null?S.last[k]:null;const exl=(ex!=null?[ex]:[]).concat((k==="group"||(r&&r.act==="kill"&&r.team==="m"))?alive().filter(isMaf).map(p=>p.id):[]).concat(r&&r.act==="snipe"?alive().filter(p=>p.role===k).map(p=>p.id):[]);const first=k==="group"&&S.night===1;
+      const who=alive().filter(p=>k==="group"?isMaf(p):p.role===k).map(p=>esc(p.name)).join("، ");
+      h=head("شب "+fa(S.night))+`<p class="mute">مرحله ${fa(S.step+1)} از ${fa(st.length)}</p>
+      <div class="script">${esc(first?FIRSTS:sc[0])}</div>
+      ${first?`<div class="card"><p><b>در شب اول هیچ‌کس از توانایی خود استفاده نمی‌کند.</b><br>شب اول مافیا کسی را نمی‌کشد. مافیاها فقط یکدیگر را می‌شناسند و راوی باید مطمئن شود همه بازیکنان نقش خود را فهمیده‌اند.</p><button data-a="ack" class="${S.picks.ack?"sel":""}" style="width:100%">${S.picks.ack?"تأیید شد ✓":"تأیید می‌کنم همه نقش خود را فهمیده‌اند"}</button></div>`:dead?`<div class="card" style="border-color:var(--gold)"><b>⚠️ ${esc(r.name)} ${dead==="dead"?"کشته شده است":"دیگر توانایی ندارد"}</b><p class="mute" style="margin:6px 0 0">فقط برای راوی: این نقش را مثل همیشه صدا بزن و چند ثانیه صبر کن تا بازیکنان متوجه نشوند که او از بازی خارج شده است. هیچ هدفی ثبت نمی‌شود.</p></div>`:picker(k,exl)}${k==="group"&&!first?(alive().some(p=>p.role==="lecter")?`<div class="card" style="margin-top:12px"><b>🩺 دکتر لکتر</b><p class="mute">یکی از اعضای مافیا را برای نجات انتخاب کن (اختیاری). نجات‌یافته از تیر اسنایپر مصون می‌ماند.</p>${picker("lecter",null,alive().filter(isMaf).map(p=>p.id))}<button class="sm" data-a="clr" data-k="lecter" style="margin-top:8px">نجات نمی‌دهد</button></div>`:S.players.some(p=>p.role==="lecter")?`<div class="card" style="border-color:var(--gold)"><b>⚠️ دکتر لکتر کشته شده است</b><p class="mute" style="margin:6px 0 0">فقط برای راوی: مافیا را مثل همیشه بیدار کن و چند ثانیه برای دکتر لکتر صبر کن تا بازیکنان متوجه نشوند.</p></div>`:""):""}${ex!=null?`<p class="mute" style="margin-top:8px">${esc(byId(ex).name)} دیشب نجات یافت و پشت سر هم نمی‌شود او را نجات داد.</p>`:""}${extra}
+      <div class="card"><b>بازیکنان زنده این نقش:</b> ${who}</div>
+      <div class="script" style="border-color:var(--mute);font-size:18px">${esc(sc[1])}</div>
+      ${first||dead?"":`<button data-a="skip" style="width:100%;margin-bottom:8px">${k==="group"?"مافیا امشب شلیک نمی‌کند":"امشب از توانایی‌اش استفاده نکرد"}</button>`}<button class="pri" data-a="next" ${(first&&!S.picks.ack)||(!first&&!dead&&picked==null)?"disabled":""}>${S.step+1<st.length?"نقش بعدی":"پایان شب"}</button>`;
+    }
+  }
+  else if(S.phase==="day"){
+    h=head("روز "+fa(S.night))+`<div class="script">${S.res.msgs.map(esc).join("<br>")}</div>
+    ${S.res.notes.length?`<div class="res"><b>یادداشت راوی (فقط برای شما)</b><br>${S.res.notes.map(esc).join("<br>")}</div>`:""}
+    ${S.vstage===1?`<div class="card"><b>مرحله اول: معرفی متهم‌ها</b>${muteInfo()}<p class="mute">تعداد رأی هر نفر را وارد کنید. فقط کسانی که حداقل رأی لازم را آورده‌اند به مرحله دوم می‌روند.</p><div class="row sp" style="margin-bottom:6px"><span>حداقل رأی برای دفاع</span><span class="stepper"><button class="sm" data-a="thr" data-d="-1">−</button><b>${fa(defThr())}</b><button class="sm" data-a="thr" data-d="1">+</button></span></div>${S.players.filter(p=>p.alive).map(p=>`<div class="pl"><span>${esc(p.name)}</span><span class="stepper"><button class="sm" data-a="vc" data-id="${p.id}" data-d="-1">−</button><b>${fa(S.votes[p.id]||0)}</b><button class="sm" data-a="vc" data-id="${p.id}" data-d="1">+</button></span></div>`).join("")}<p class="mute" style="margin-top:8px">به دفاع می‌روند: <b>${esc(defenders().map(i=>byId(i).name).join("، ")||"هیچ‌کس")}</b></p>`:`<div class="card"><b>مرحله دوم: دفاع و رأی نهایی</b>${muteInfo()}<p class="mute">متهم‌ها دفاع می‌کنند. چه کسی حذف شود؟</p><p class="mute">متهم‌ها حق رأی دادن ندارند. تعداد رأی‌دهندگان (شامل کسانی که راوی حق رأیشان را گرفته): <b>${fa(eligible2())}</b>. برای حذف حداقل <b>${fa(exitNeed())}</b> رأی لازم است.</p>${S.cands.map(i=>`<div class="pl"><span>${esc(byId(i).name)}</span><span class="stepper"><button class="sm" data-a="vc2" data-id="${i}" data-d="-1">−</button><b>${fa(S.votes2[i]||0)}</b><button class="sm" data-a="vc2" data-id="${i}" data-d="1">+</button></span></div>`).join("")}<p style="margin-top:8px">نتیجه: <b>${esc(outId()!=null?byId(outId()).name+" حذف می‌شود":"کسی حذف نمی‌شود")}</b></p>`}
+    ${S.vstage===1?`<button style="margin-top:8px;width:100%" data-a="novote">هیچ‌کس به دفاع نرود</button>`:``}</div>
+    <button class="pri" data-a="${S.vstage===1?"tostage2":"endday"}" ${S.vstage===1&&!defenders().length?"disabled":""}>${S.vstage===1?"ادامه به مرحله دفاع":"تأیید رأی و ادامه"}</button>
+    <div class="card"><b>بازیکنان</b>${roster2()}</div>`;
+  }
+  else {
+    h=`<h1>${S.winner==="t"?"شهروندان برنده شدند":"مافیا برنده شد"}</h1><p>${S.winner==="t"?"همه اعضای مافیا حذف شدند.":"تعداد مافیا به تعداد شهروندان رسید."}</p>
+    <div class="card"><b>نقش‌ها</b>${S.players.map(p=>`<div class="pl ${p.alive?"":"dead"}"><span class="nm">${esc(p.name)}</span>${tag(rl(p))}</div>`).join("")}</div>
+    <div class="card"><b>گزارش بازی</b><ol class="log">${S.log.map(l=>`<li>${esc(l)}</li>`).join("")}</ol></div>
+    <button class="pri" data-a="again">بازی دوباره با همین بازیکنان</button>
+    <button style="width:100%;margin-top:8px" data-a="reset">بازی جدید</button>`;
+  }
+  if(S.menu){
+    h+=`<div class="card"><b>منو</b><div class="row" style="margin-top:8px;flex-wrap:wrap">
+    <button data-a="theme">تغییر پوسته</button>
+    <button data-a="rev">${S.reveal?"پنهان‌کردن نقش بازیکن حذف‌شده":"نمایش نقش بازیکن حذف‌شده"}</button>
+    <button data-a="reset" style="color:var(--red)">${S.confirmReset?"برای پایان بازی دوباره بزنید":"پایان بازی"}</button></div>
+    ${S.log.length?`<ol class="log" style="margin-top:10px">${S.log.map(l=>`<li>${esc(l)}</li>`).join("")}</ol>`:""}</div>`;
+  }
+  if(S.players.length&&S.phase!=="setup"){h+=S.showRoles?sheetHtml():`<button class="fab" data-a="roles">👁 نقش‌ها</button>`}
+  $.innerHTML=h;
+}
+$.addEventListener("click",e=>{
+  const b=e.target.closest("[data-a]");if(!b)return;
+  const a=b.dataset.a,id=b.dataset.id!=null?+b.dataset.id:null,k=b.dataset.k;
+  if(a==="add"){const i=document.getElementById("nm"),v=i.value.trim();if(v&&!S.names.includes(v)){S.names.push(v);suggest(S.names.length)}}
+  else if(a==="rm"){S.names.splice(id,1);suggest(S.names.length)}
+  else if(a==="suggest")suggest(S.names.length);
+  else if(a==="cfg")S.cfg[k]=Math.max(0,(S.cfg[k]||0)+ +b.dataset.d);
+  else if(a==="addrole"){
+    const n=document.getElementById("rn").value.trim();
+    if(n&&!S.roles.some(r=>r.name===n)){const r={id:"c"+Date.now(),name:n,team:document.getElementById("rt").value,act:document.getElementById("ra").value};S.roles.push(r);S.cfg[r.id]=1}
+  }
+  else if(a==="delrole"){S.roles=S.roles.filter(r=>r.id!==k);delete S.cfg[k]}
+  else if(a==="deal")deal();
+  else if(a==="show")S.seen[id]="open";
+  else if(a==="hide")S.seen[id]="done";
+  else if(a==="intro")S.phase="intro";
+  else if(a==="ack")S.picks.ack=!S.picks.ack;
+  else if(a==="skip"){const kk=steps()[S.step];delete S.picks[kk];S.step++}
+  else if(a==="roles")S.showRoles=!S.showRoles;
+  else if(a==="clr")delete S.picks[b.dataset.k];
+  else if(a==="mute"){const p=byId(id);p.mute=!p.mute}
+  else if(a==="vc")S.votes[id]=Math.max(0,(S.votes[id]||0)+ +b.dataset.d);
+  else if(a==="thr")S.thr=Math.max(1,defThr()+ +b.dataset.d);
+  else if(a==="tostage2"){S.cands=defenders();S.vstage=2;S.vote=null;S.log.push("روز "+fa(S.night)+": به دفاع رفتند: "+S.cands.map(i=>byId(i).name).join("، "))}
+  else if(a==="startnight"){S.phase="night";S.step=0;S.picks={};S.last={}}
+  else if(a==="pick"){if(k==="vote")S.vote=id;else if(k==="cand"){const i=S.cands.indexOf(id);if(i<0)S.cands.push(id);else S.cands.splice(i,1)}else S.picks[k]=id}
+  else if(a==="novote"){S.vote=null;if(S.vstage===1)resolveVote()}
+  else if(a==="next")S.step++;
+  else if(a==="dawn")resolveNight();
+  else if(a==="endday"){S.vote=outId();resolveVote()}
+  else if(a==="vc2")S.votes2[id]=Math.max(0,(S.votes2[id]||0)+ +b.dataset.d);
+  else if(a==="toggle"){const p=byId(id);p.alive=!p.alive;S.res&&0;if(!p.alive)checkWin()}
+  else if(a==="rev")S.reveal=!S.reveal;
+  else if(a==="menu")S.menu=!S.menu;
+  else if(a==="theme"){const r=document.documentElement;r.dataset.theme=getComputedStyle(r).colorScheme==="dark"?"light":"dark"}
+  else if(a==="reset"){if(S.confirmReset||S.phase==="over"){const n=S.names,ro=S.roles,c=S.cfg;S=fresh();S.names=n;S.roles=ro;S.cfg=c}else{S.confirmReset=true;render();return}}
+  else if(a==="again"){const n=S.names,ro=S.roles,c=S.cfg;S=fresh();S.names=n;S.roles=ro;S.cfg=c;deal()}
+  if(a!=="reset")S.confirmReset=false;
+  save();render();
+});
+$.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="nm"){e.preventDefault();$.querySelector('[data-a="add"]').click();setTimeout(()=>{const i=document.getElementById("nm");if(i)i.focus()},0)}});
+render();
+</script>
+</body>
+</html>
