@@ -53,6 +53,18 @@ button.sm{padding:4px 10px;font-size:14px}
 .rc{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .rc.m{border-color:var(--red)}.rc.t{border-color:var(--ok)}.rc.dead{opacity:.4}.rc.dead b{text-decoration:line-through}
 .ri{font-size:26px}.rn{display:flex;flex-direction:column;line-height:1.35;min-width:0}.rn small{color:var(--mute)}
+.mback{position:fixed;inset:0;background:#0009;z-index:7}
+.msheet{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:8;width:min(92vw,460px);max-height:80vh;overflow:auto;background:var(--card);border-radius:20px;border:1px solid var(--line);border-top:3px solid var(--red);box-shadow:0 12px 40px #000a;padding:18px;animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-46%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.mback{animation:fade .18s ease-out}@keyframes fade{from{opacity:0}to{opacity:1}}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mi{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px;text-align:center}
+.mi span{font-size:28px}.mi small{color:var(--mute);font-weight:400;font-size:12px}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:12px 0;margin-top:12px;border-top:1px solid var(--line)}
+.tg{width:50px;height:28px;border-radius:999px;background:var(--line);position:relative;padding:0;border:0;flex:none}
+.tg::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.15s}
+.tg.on{background:var(--ok)}.tg.on::after{inset-inline-start:25px}
+details{border-top:1px solid var(--line);padding:12px 0}summary{font-weight:600;cursor:pointer}
 .pl.dead{background:rgba(128,128,128,.2);border-radius:10px;padding-inline:10px;border-bottom-color:transparent;margin-bottom:4px}
 .pl.dead .nm{opacity:1;color:var(--mute);text-decoration:line-through}
 .pl.dead .nm::before{content:"💀 ";display:inline-block;text-decoration:none}
@@ -103,7 +115,7 @@ function deal(){
   while(pool.length<S.names.length)pool.push("villager");
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
   S.players=S.names.map((n,i)=>({id:i,name:n,role:pool[i],alive:true,shots:(S.roles.find(r=>r.id===pool[i])||{}).shots||0}));
-  Object.assign(S,{phase:"deal",seen:{},night:1,log:[],winner:null,last:{}});
+  Object.assign(S,{phase:"deal",seen:{},night:1,log:[],winner:null,last:{},inq:2,inqVotes:0});
 }
 function inactive(k){const r=roleById(k),ps=S.players.filter(p=>p.role===k);if(!r||!ps.length)return null;if(!ps.some(p=>p.alive))return "dead";if(r.act==="snipe"&&!ps.some(p=>p.alive&&p.shots>0))return "spent";return null}
 function steps(){
@@ -169,7 +181,7 @@ function resolveNight(){
   if(!msgs.some(m=>m.includes("کشته شد")))msgs.push("هیچ‌کس نمرد.");
   
   S.log.push("شب "+fa(S.night)+": "+msgs.join(" "));
-  S.res={msgs,notes};S.vote=null;S.cands=[];S.vstage=1;S.votes={};S.votes2={};S.thr=null;
+  S.res={msgs,notes};S.vote=null;S.cands=[];S.vstage=1;S.votes={};S.votes2={};S.thr=null;S.inqVotes=0;
   S.phase=checkWin()?"over":"day";
 }
 function resolveVote(){
@@ -183,7 +195,7 @@ function picker(key,exclude,only){
     const dis=!p.alive||(exclude||[]).includes(p.id)||(only&&!only.includes(p.id));
     return `<button data-a="pick" data-k="${key}" data-id="${p.id}" class="${(key==="vote"?S.vote===p.id:key==="cand"?S.cands.includes(p.id):S.picks[key]===p.id)?"sel":""} ${!p.alive?"dead":""}" ${dis?"disabled":""}>${esc(p.name)}</button>`}).join("")}</div>`;
 }
-const head=t=>`<div class="top"><div class="phase">${t}</div><button class="sm" data-a="menu">منو</button></div>`;
+const head=t=>`<div class="top"><div class="phase">${t}</div><button class="sm" data-a="menu">☰ منو</button></div>`;
 function roster(){
   return S.players.map(p=>`<div class="pl ${p.alive?"":"dead"}"><span class="nm">${esc(p.name)}</span><span class="row">${tag(rl(p))}<button class="sm" data-a="toggle" data-id="${p.id}">${p.alive?"حذف":"زنده‌کردن"}</button></span></div>`).join("");
 }
@@ -208,12 +220,32 @@ function sheetHtml(){
 }
 function roster2(){return S.players.map(p=>`<div class="pl ${p.alive?"":"dead"}"><span class="nm">${p.mute?"🔇 ":""}${esc(p.name)}</span><span class="row">${tag(rl(p))}${p.alive?`<button class="sm ${p.mute?"sel":""}" data-a="mute" data-id="${p.id}">${p.mute?"بازگرداندن رأی":"سلب رأی"}</button>`:""}<button class="sm" data-a="toggle" data-id="${p.id}">${p.alive?"حذف":"زنده‌کردن"}</button></span></div>`).join("")}
 function muteInfo(){const m=alive().filter(p=>p.mute);return m.length?`<p class="res" style="margin:8px 0">🔇 بدون حق رأی: ${m.map(p=>esc(p.name)).join("، ")}. در محاسبه حدنصاب همچنان جزو رأی‌دهندگان حساب می‌شوند.</p>`:""}
-function render(){S.votes=S.votes||{};S.votes2=S.votes2||{};S.cands=S.cands||[];
+function inqCard(){
+  if(S.night===1)return "";
+  const a=alive().length,need=Math.floor(a/2)+1,res=S.res.inq;
+  if(res)return `<div class="card" style="border-color:var(--gold)"><b>🔎 نتیجه استعلام</b><p style="margin:6px 0 0">به بازیکنان اعلام کنید: <b>${fa(res.m)}</b> نفر زنده در تیم مافیا و <b>${fa(res.t)}</b> نفر زنده در تیم شهروندان.</p></div>`;
+  if(S.inq<=0)return `<div class="card"><b>🔎 استعلام</b><p class="mute" style="margin:6px 0 0">استعلام‌های بازی تمام شده است.</p></div>`;
+  const v=S.inqVotes||0;
+  return `<div class="card"><div class="row sp"><b>🔎 استعلام</b><span class="tag">${fa(S.inq)} از ${fa(2)} باقی‌مانده</span></div><p class="mute">از بازیکنان بپرسید «کسی استعلام می‌خواهد؟». اگر بیش از نصف زنده‌ها (حداقل ${fa(need)} از ${fa(a)}) رأی دهند، نتیجه اعلام می‌شود.</p><div class="row sp"><span>رأی‌های موافق</span><span class="stepper"><button class="sm" data-a="iv" data-d="-1">−</button><b>${fa(v)}</b><button class="sm" data-a="iv" data-d="1">+</button></span></div><button class="pri" style="margin-top:10px" data-a="inq" ${v<need?"disabled":""}>اعلام نتیجه استعلام</button></div>`;
+}
+function menuHtml(){
+  const live=S.players.length&&S.phase!=="setup";
+  const ph={setup:"تنظیمات",deal:"پخش نقش‌ها",intro:"روز معارفه",night:"شب "+fa(S.night),day:"روز "+fa(S.night),over:"پایان بازی"}[S.phase];
+  const rules=["شب اول: هیچ‌کس از توانایی خود استفاده نمی‌کند و مافیا فقط همدیگر را می‌شناسد.","از شب دوم: مافیا و دکتر لکتر، بعد نقش‌های ویژه به ترتیب بیدار می‌شوند.","اسنایپر ۲ تیر دارد. شلیک به شهروند باعث مرگ خود او می‌شود و پدرخوانده تیر اول را با زره تحمل می‌کند.","استعلام (از روز دوم، ۲ بار): بیش از نصف زنده‌ها رأی دهند تا تعداد زنده‌های هر تیم اعلام شود.","رأی‌گیری: مرحله اول متهم‌ها (حداقل یک‌سوم زنده‌ها)؛ مرحله دوم رأی خروج با بیش از نصف رأی‌دهندگان غیر متهم."];
+  return `<div class="mback" data-a="menu"></div><div class="msheet"><div class="row sp"><b style="font-size:20px">☰ منو</b><button class="sm" data-a="menu">✕ بستن</button></div>
+  <p class="mute" style="margin:6px 0 12px">${ph}${live?" · "+fa(alive().length)+" از "+fa(S.players.length)+" بازیکن زنده":""}</p>
+  <div class="mgrid">${live?`<button class="mi" data-a="roles"><span>👁</span>نقش بازیکنان<small>دیدن همه نقش‌ها</small></button>`:""}<button class="mi" data-a="theme"><span>🌓</span>تغییر پوسته<small>روشن یا تاریک</small></button></div>
+  <div class="sw"><span>نمایش نقش بازیکن حذف‌شده<br><small class="mute">در خبر صبح و گزارش بازی</small></span><button class="tg ${S.reveal?"on":""}" data-a="rev" aria-label="تغییر"></button></div>
+  ${S.log.length?`<details><summary>📜 گزارش بازی (${fa(S.log.length)})</summary><ol class="log" style="margin-top:8px">${S.log.map(l=>`<li>${esc(l)}</li>`).join("")}</ol></details>`:""}
+  <details><summary>📖 راهنمای سریع قوانین</summary><ol class="log" style="margin-top:8px">${rules.map(l=>`<li>${l}</li>`).join("")}</ol></details>
+  ${live?`<div class="mgrid" style="margin-top:14px"><button class="mi" data-a="again"><span>🔄</span>شروع دوباره<small>همین بازیکنان</small></button><button class="mi" data-a="reset" style="color:var(--red)"><span>🏁</span>${S.confirmReset?"مطمئنی؟ دوباره بزن":"پایان بازی"}<small>بازگشت به تنظیمات</small></button></div>`:""}</div>`;
+}
+function render(){S.votes=S.votes||{};S.votes2=S.votes2||{};S.cands=S.cands||[];if(S.inq==null)S.inq=2;
   let h="";
   if(S.phase==="setup"){
     const n=S.names.length,used=S.roles.filter(r=>r.id!=="villager").reduce((a,r)=>a+(S.cfg[r.id]||0),0),vill=n-used;
     const maf=S.roles.filter(r=>r.team==="m"&&r.id!=="villager").reduce((a,r)=>a+(S.cfg[r.id]||0),0);
-    h=`<h1>مافیا</h1><p class="mute">شما راوی هستید. بازیکنان و نقش‌ها را مشخص کنید، نقش‌ها را پخش کنید و شب را شروع کنید.</p>
+    h=`<div class="top"><h1>مافیا</h1><button class="sm" data-a="menu">☰ منو</button></div><p class="mute">شما راوی هستید. بازیکنان و نقش‌ها را مشخص کنید، نقش‌ها را پخش کنید و شب را شروع کنید.</p>
     <div class="card"><div class="row"><input type="text" id="nm" placeholder="نام بازیکن" autocomplete="off"><button data-a="add">افزودن</button></div>
     <div class="chips" style="margin-top:10px">${S.names.map((x,i)=>`<span class="chip">${esc(x)}<button class="sm" data-a="rm" data-id="${i}" style="padding:0 6px;border:0">✕</button></span>`).join("")||'<span class="mute">هنوز بازیکنی نیست. حداقل ۴ نفر اضافه کنید.</span>'}</div></div>
     <div class="card"><div class="row sp"><b>نقش‌ها</b><button class="sm" data-a="suggest">تنظیم خودکار</button></div>
@@ -254,8 +286,8 @@ function render(){S.votes=S.votes||{};S.votes2=S.votes2||{};S.cands=S.cands||[];
     }
   }
   else if(S.phase==="day"){
-    h=head("روز "+fa(S.night))+`<div class="script">${S.res.msgs.map(esc).join("<br>")}</div>
-    ${S.res.notes.length?`<div class="res"><b>یادداشت راوی (فقط برای شما)</b><br>${S.res.notes.map(esc).join("<br>")}</div>`:""}
+    h=head("روز "+fa(S.night))+`<div class="script">${S.res.msgs.map(esc).join("<br>")}</div>${inqCard()}
+    ${S.res.notes.length&&S.night>1?`<div class="res"><b>یادداشت راوی (فقط برای شما)</b><br>${S.res.notes.map(esc).join("<br>")}</div>`:""}
     ${S.vstage===1?`<div class="card"><b>مرحله اول: معرفی متهم‌ها</b>${muteInfo()}<p class="mute">تعداد رأی هر نفر را وارد کنید. فقط کسانی که حداقل رأی لازم را آورده‌اند به مرحله دوم می‌روند.</p><div class="row sp" style="margin-bottom:6px"><span>حداقل رأی برای دفاع</span><span class="stepper"><button class="sm" data-a="thr" data-d="-1">−</button><b>${fa(defThr())}</b><button class="sm" data-a="thr" data-d="1">+</button></span></div>${S.players.filter(p=>p.alive).map(p=>`<div class="pl"><span>${esc(p.name)}</span><span class="stepper"><button class="sm" data-a="vc" data-id="${p.id}" data-d="-1">−</button><b>${fa(S.votes[p.id]||0)}</b><button class="sm" data-a="vc" data-id="${p.id}" data-d="1">+</button></span></div>`).join("")}<p class="mute" style="margin-top:8px">به دفاع می‌روند: <b>${esc(defenders().map(i=>byId(i).name).join("، ")||"هیچ‌کس")}</b></p>`:`<div class="card"><b>مرحله دوم: دفاع و رأی نهایی</b>${muteInfo()}<p class="mute">متهم‌ها دفاع می‌کنند. چه کسی حذف شود؟</p><p class="mute">متهم‌ها حق رأی دادن ندارند. تعداد رأی‌دهندگان (شامل کسانی که راوی حق رأیشان را گرفته): <b>${fa(eligible2())}</b>. برای حذف حداقل <b>${fa(exitNeed())}</b> رأی لازم است.</p>${S.cands.map(i=>`<div class="pl"><span>${esc(byId(i).name)}</span><span class="stepper"><button class="sm" data-a="vc2" data-id="${i}" data-d="-1">−</button><b>${fa(S.votes2[i]||0)}</b><button class="sm" data-a="vc2" data-id="${i}" data-d="1">+</button></span></div>`).join("")}<p style="margin-top:8px">نتیجه: <b>${esc(outId()!=null?byId(outId()).name+" حذف می‌شود":"کسی حذف نمی‌شود")}</b></p>`}
     ${S.vstage===1?`<button style="margin-top:8px;width:100%" data-a="novote">هیچ‌کس به دفاع نرود</button>`:``}</div>
     <button class="pri" data-a="${S.vstage===1?"tostage2":"endday"}" ${S.vstage===1&&!defenders().length?"disabled":""}>${S.vstage===1?"ادامه به مرحله دفاع":"تأیید رأی و ادامه"}</button>
@@ -268,7 +300,8 @@ function render(){S.votes=S.votes||{};S.votes2=S.votes2||{};S.cands=S.cands||[];
     <button class="pri" data-a="again">بازی دوباره با همین بازیکنان</button>
     <button style="width:100%;margin-top:8px" data-a="reset">بازی جدید</button>`;
   }
-  if(S.menu){
+  if(S.menu)h+=menuHtml();
+  if(0){
     h+=`<div class="card"><b>منو</b><div class="row" style="margin-top:8px;flex-wrap:wrap">
     <button data-a="theme">تغییر پوسته</button>
     <button data-a="rev">${S.reveal?"پنهان‌کردن نقش بازیکن حذف‌شده":"نمایش نقش بازیکن حذف‌شده"}</button>
@@ -296,7 +329,9 @@ $.addEventListener("click",e=>{
   else if(a==="intro")S.phase="intro";
   else if(a==="ack")S.picks.ack=!S.picks.ack;
   else if(a==="skip"){const kk=steps()[S.step];delete S.picks[kk];S.step++}
-  else if(a==="roles")S.showRoles=!S.showRoles;
+  else if(a==="roles"){S.showRoles=!S.showRoles;S.menu=false}
+  else if(a==="iv")S.inqVotes=Math.max(0,(S.inqVotes||0)+ +b.dataset.d);
+  else if(a==="inq"){if(S.inq>0&&!S.res.inq&&(S.inqVotes||0)>=Math.floor(alive().length/2)+1){const m=alive().filter(isMaf).length,t=alive().length-m;S.res.inq={m,t};S.inq--;S.log.push("روز "+fa(S.night)+": استعلام انجام شد. مافیا "+fa(m)+"، شهروندان "+fa(t)+".")}}
   else if(a==="clr")delete S.picks[b.dataset.k];
   else if(a==="mute"){const p=byId(id);p.mute=!p.mute}
   else if(a==="vc")S.votes[id]=Math.max(0,(S.votes[id]||0)+ +b.dataset.d);
